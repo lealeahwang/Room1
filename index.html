@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>잊혀진 요양원 - 공포 방탈출</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="vignette"></div>
+  <div id="noise"></div>
+  <div id="flicker"></div>
+
+  <!-- 상단 HUD -->
+  <header id="hud" class="hidden">
+    <div class="hud-left">
+      <span id="hud-room">병실</span>
+    </div>
+    <div class="hud-center">
+      <span id="hud-timer">00:00</span>
+    </div>
+    <div class="hud-right">
+      <span id="hud-score">점수 100</span>
+      <button id="mute-btn" title="음소거 토글">🔊</button>
+    </div>
+  </header>
+
+  <main id="stage">
+
+    <!-- 타이틀 -->
+    <section id="screen-title" class="screen active">
+      <h1 class="title-glitch" data-text="잊혀진 요양원">잊혀진 요양원</h1>
+      <p class="subtitle">THE FORGOTTEN ASYLUM</p>
+      <p class="tagline">당신은 폐쇄된 요양원에서 눈을 떴다. 문은 잠겼고, 어둠 속에서 무언가 다가온다…</p>
+      <div class="btn-col">
+        <button class="btn-primary" id="title-start">게임 시작</button>
+        <button class="btn-ghost" id="title-howto">플레이 방법</button>
+      </div>
+    </section>
+
+    <!-- 플레이 방법 -->
+    <section id="screen-howto" class="screen">
+      <h2>플레이 방법</h2>
+      <div class="howto-grid">
+        <div class="howto-card">
+          <div class="howto-ico">🔍</div>
+          <h3>목표</h3>
+          <p>각 방의 <b>물건을 조사</b>해 수학·논리 퍼즐을 풀고, 얻은 단서 숫자로 <b>출구 자물쇠</b>를 열어 탈출하세요. 방은 모두 4개입니다.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-ico">🖱️</div>
+          <h3>조작</h3>
+          <p>물건과 버튼은 <b>클릭</b>, 퍼즐은 답을 <b>입력</b>합니다. 방과 방 사이 슈터 구간에서는 <b>마우스로 괴물을 조준해 클릭 사격</b>합니다.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-ico">💡</div>
+          <h3>힌트</h3>
+          <p>힌트는 <b>횟수 제한 없이</b> 쓸 수 있지만, <b>한 번 쓸 때마다 점수가 깎입니다.</b> 막힐 때만 신중히 사용하세요.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-ico">🏆</div>
+          <h3>점수 (100점 만점)</h3>
+          <p><b>빠를수록 가산</b>, 슈터에서 <b>필수치 초과 처치 시 보너스</b>, <b>힌트 사용 시 감점</b>으로 최종 점수가 정해집니다.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-ico">🎚️</div>
+          <h3>난이도</h3>
+          <p><b>쉬움 / 보통 / 어려움</b>이 퍼즐과 슈터 난이도를 모두 바꿉니다. <b>어려움</b>에는 기억력을 요구하는 문제도 등장합니다.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-ico">☠️</div>
+          <h3>주의</h3>
+          <p>슈터에서 체력이 모두 닳으면 그 구간을 <b>다시 도전</b>합니다. 어둠 속 소리에 집중하세요.</p>
+        </div>
+      </div>
+      <button class="btn-primary" id="howto-back">돌아가기</button>
+    </section>
+
+    <!-- 난이도 -->
+    <section id="screen-difficulty" class="screen">
+      <h2>난이도 선택</h2>
+      <p class="muted">난이도는 퍼즐의 복잡함과 슈터 구간의 위협을 함께 바꿉니다.</p>
+      <div class="diff-grid">
+        <button class="diff-card" data-diff="easy">
+          <div class="diff-name">쉬움</div>
+          <div class="diff-desc">간단한 계산, 느리고 적은 괴물. 처음이라면 추천.</div>
+        </button>
+        <button class="diff-card" data-diff="normal">
+          <div class="diff-name">보통</div>
+          <div class="diff-desc">중간 복잡도의 퍼즐과 적당한 위협.</div>
+        </button>
+        <button class="diff-card" data-diff="hard">
+          <div class="diff-name">어려움</div>
+          <div class="diff-desc">다단계 계산 + 기억력 문제, 빠르고 많은 괴물.</div>
+        </button>
+      </div>
+      <button class="btn-ghost" id="difficulty-back">← 타이틀</button>
+    </section>
+
+    <!-- 스토리/인트로 & 방 전환 내레이션 -->
+    <section id="screen-story" class="screen">
+      <div class="story-box">
+        <p id="story-text"></p>
+        <button class="btn-primary" id="story-next">계속</button>
+      </div>
+    </section>
+
+    <!-- 방 -->
+    <section id="screen-room" class="screen">
+      <div class="room-head">
+        <h2 id="room-title">병실</h2>
+        <p id="room-desc" class="muted"></p>
+      </div>
+      <div id="object-grid" class="object-grid"></div>
+      <div class="exit-bar">
+        <div class="clue-tray" id="clue-tray"></div>
+        <button class="btn-primary" id="open-exit" disabled>🔒 출구 자물쇠</button>
+      </div>
+    </section>
+
+    <!-- 슈터 -->
+    <section id="screen-shooter" class="screen">
+      <div class="shooter-hud">
+        <span id="shooter-info">웨이브</span>
+        <span id="shooter-time">시간 0</span>
+        <span id="shooter-hp">❤❤❤</span>
+        <span id="shooter-kills">처치 0/0</span>
+      </div>
+      <canvas id="shooter-canvas" width="900" height="540"></canvas>
+      <p class="muted shooter-tip">마우스로 괴물을 조준해 <b>클릭</b>하세요. 필수치를 넘기면 보너스 점수!</p>
+    </section>
+
+    <!-- 엔딩 -->
+    <section id="screen-ending" class="screen">
+      <h2 id="ending-title">탈출 성공</h2>
+      <p id="ending-text" class="ending-text"></p>
+      <div class="score-board">
+        <div class="score-big"><span id="final-score">0</span> <small>/ 100</small></div>
+        <ul id="score-detail" class="score-detail"></ul>
+      </div>
+      <button class="btn-primary" id="ending-restart">다시 시작</button>
+    </section>
+
+  </main>
+
+  <!-- 퍼즐 모달 -->
+  <div id="puzzle-modal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" id="puzzle-close" title="닫기">✕</button>
+      <h3 id="puzzle-title">퍼즐</h3>
+      <div id="puzzle-body"></div>
+      <div id="puzzle-feedback" class="feedback"></div>
+      <div class="puzzle-actions">
+        <button class="btn-ghost" id="puzzle-hint">💡 힌트 (−점수)</button>
+        <button class="btn-primary" id="puzzle-submit">제출</button>
+      </div>
+      <div id="hint-area" class="hint-area"></div>
+    </div>
+  </div>
+
+  <!-- 출구 자물쇠 모달 -->
+  <div id="lock-modal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" id="lock-close" title="닫기">✕</button>
+      <h3>출구 자물쇠</h3>
+      <p class="muted">풀어낸 단서 숫자를 순서대로 입력하세요.</p>
+      <input id="lock-input" class="text-input big" inputmode="numeric" autocomplete="off" placeholder="● ● ●" />
+      <div id="lock-feedback" class="feedback"></div>
+      <button class="btn-primary" id="lock-submit">잠금 해제</button>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/puzzles.js"></script>
+  <script src="js/shooter.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
