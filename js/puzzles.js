@@ -4,6 +4,7 @@
 
   const modal    = document.getElementById("puzzle-modal");
   const titleEl  = document.getElementById("puzzle-title");
+  const descEl   = document.getElementById("puzzle-desc");
   const bodyEl   = document.getElementById("puzzle-body");
   const fbEl     = document.getElementById("puzzle-feedback");
   const hintBtn  = document.getElementById("puzzle-hint");
@@ -100,26 +101,30 @@
       setTimeout(() => { close(); if (cb) cb(); }, 700);
     } else {
       if (A) A.sfx("wrong");
-      setFeedback("틀렸습니다. 다시 생각해 보세요.", "bad");
+      setFeedback("틀렸습니다. (오답 −점수) 다시 생각해 보세요.", "bad");
+      if (active.onWrong) active.onWrong(); // 오답 감점은 game.js가 처리
       input.focus(); input.select();
     }
   }
 
   /* 공개 API */
   const Puzzles = {
-    open(puzzleId, difficulty, callbacks) {
+    open(puzzleId, difficulty, opts) {
+      opts = opts || {};
       const puzzle = window.GameData.PUZZLES[puzzleId];
       if (!puzzle) return;
       const variant = puzzle[difficulty] || puzzle.normal;
 
       active = {
         puzzle, variant,
-        onSolve: callbacks && callbacks.onSolve,
-        onHint: callbacks && callbacks.onHint,
+        onSolve: opts.onSolve,
+        onHint: opts.onHint,
+        onWrong: opts.onWrong,
         hintsShown: 0, memTimer: null, locked: false,
       };
 
       titleEl.textContent = puzzle.title || "퍼즐";
+      descEl.textContent = opts.desc || "";
       setFeedback("");
       hintArea.innerHTML = "";
       submitBtn.disabled = false;

@@ -137,20 +137,35 @@ h1, h2, h3 { font-weight: 800; letter-spacing: 1px; }
 /* ---------- 방 ---------- */
 .room-head { margin-bottom: 8px; }
 #room-title { font-size: 30px; margin: 0; }
-.object-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; margin: 18px 0;
+/* 그려진 방 장면 + 클릭 핫스폿 */
+.room-scene { width: 100%; margin: 14px 0; }
+.room-svg {
+  width: 100%; height: auto; display: block; border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: 0 0 30px rgba(0,0,0,0.7) inset;
 }
-.object-tile {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-  padding: 22px 14px; cursor: pointer; transition: 0.15s; position: relative;
+.hotspot { cursor: pointer; }
+.hotspot .hot-hit {
+  fill: rgba(110,231,183,0.04); stroke: rgba(110,231,183,0.45); stroke-width: 2;
+  stroke-dasharray: 5 5; animation: hotPulse 2.2s ease-in-out infinite;
 }
-.object-tile:hover { border-color: var(--blood-bright); transform: translateY(-3px); box-shadow: 0 0 16px rgba(155,28,28,0.3); }
-.object-tile .obj-ico { font-size: 44px; }
-.object-tile .obj-name { margin-top: 10px; font-size: 15px; }
-.object-tile.solved { opacity: 0.55; border-color: var(--accent); cursor: default; }
-.object-tile.solved::after {
-  content: "✓ " attr(data-clue); position: absolute; top: 8px; right: 10px; color: var(--accent);
-  font-size: 13px; font-weight: 700;
+@keyframes hotPulse { 0%,100% { stroke-opacity: 0.35; } 50% { stroke-opacity: 0.85; } }
+.hotspot:hover .hot-hit, .hotspot:focus .hot-hit {
+  fill: rgba(226,59,59,0.10); stroke: var(--blood-bright); stroke-dasharray: none; outline: none;
+}
+.hotspot:focus { outline: none; }
+.hot-label { opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+.hot-label rect { fill: #0c0e13; stroke: var(--blood); stroke-width: 1; }
+.hot-label text { fill: #e9ecf2; font-size: 13px; font-weight: 700; }
+.hotspot:hover .hot-label, .hotspot:focus .hot-label { opacity: 1; }
+.hotspot.solved .hot-hit { stroke: var(--accent); fill: rgba(110,231,183,0.06); animation: none; stroke-dasharray: none; }
+.hotspot.solved .hot-label { opacity: 1; }
+.hotspot.solved .hot-label rect { stroke: var(--accent); }
+.hotspot.solved .hot-label text::after { content: " ✓"; }
+.hotspot.solved { cursor: default; }
+
+.puzzle-desc {
+  color: var(--muted); font-size: 14px; font-style: italic; line-height: 1.6;
+  margin: 0 0 14px; padding-left: 12px; border-left: 2px solid var(--blood);
 }
 
 .exit-bar { display: flex; align-items: center; gap: 16px; margin-top: 6px; }
